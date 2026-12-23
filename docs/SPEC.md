@@ -1,6 +1,6 @@
 # EX2 Tube: spec
 
-Status: **draft, waiting for approval**
+Status: **draft 2, waiting for approval.** Adds the designer's Figma screens (section 3).
 
 Each technical claim is tagged: **[doc]** confirmed in Google's documentation, **[search]** seen only in search summaries, **[judgment]** engineering opinion, not tested.
 
@@ -18,18 +18,44 @@ Personal use, sideloaded on one Samsung phone. The official YouTube app for Andr
 | R2 | Sign in on the phone | After signing in on the phone, the car shows my subscriptions without typing in the car |
 | R3 | Control from the phone | Play/pause, ±10 s, seek, next/previous, back, home, reload and fullscreen work from the phone |
 | R4 | Choose a video from the phone | Search text, a pasted link, or Share from the YouTube app opens it in the car |
-| R5 | Parked only | Playback stops when the car moves or the car screen closes, and does not resume by itself |
+| R5 | No video on the car screen while moving | The picture goes away when the car moves and does not come back by itself. No setting changes this. Audio may continue, see F2 |
 | R6 | Calls interrupt playback | Video pauses for a call and resumes after it |
 
 ### Not included
 
-- Playing while driving, or bypassing Android Auto's parked check
+- **Video on the car screen while moving, including for passengers** (see section 3), or bypassing Android Auto's parked check
 - Play Store release
-- Ad blocking, downloads, background audio
-- Any server or backend
-- Other sites (Netflix and so on), iPhone, 32-bit phones
+- Ad blocking, downloads
+- Any cloud server or backend
+- iPhone, 32-bit phones
 
-## 3. Constraints
+## 3. Features from the design
+
+| # | Feature | Decision | Notes |
+|---|---|---|---|
+| F1 | Open a service on the car screen from the phone ("Tap an icon") | **Build, M2** | Works while EX2 Tube is open on the car. If it is closed, the choice is queued and opens when the user taps the app icon in the car; a phone app most likely cannot start itself on the Android Auto display [judgment] |
+| F2 | Car moving: hide video, keep audio | **Build, M4, if it works in the car** | Android Auto closes the parked app on motion [doc], so audio must continue through a separate media service, like a music app. YouTube's website may refuse to play in the background without Premium [judgment] |
+| F3 | Passenger watches while moving | **Build differently, M4** | On the passenger's own phone, not the car screen. See below |
+| F4 | Remote: search, seek, play/pause, ±10 s, previous/next, back | **Build, M2** | |
+| F5 | Touchpad | **Build, M2** | Sends touches to our own car tab only |
+| F6 | Control from a passenger's phone by QR | **Build, M4** | The driver's phone serves a small web page on the local Wi-Fi or hotspot. The QR carries a one-time key |
+| F7 | Car home, continue watching, favourites, queue | **Build, M3** | Stored on the phone only |
+| F8 | Fill screen, cinema mode, data saver, audio sync | **M5** | Audio sync needs a trial: a web player may not allow an offset [judgment] |
+| F9 | Netflix, Disney+, Vidio and others | **Try, M5** | Copy-protected video may be low resolution or refuse to play in GeckoView [judgment]. No promises per service |
+| F10 | Block ads and trackers | **Open** | Risky if the app is sold, see section 8 |
+| F11 | Affiliate and bulk packages | **Open** | Means a product for sale, not personal use, see section 8 |
+
+### Passenger mode
+
+The design shows a setting that keeps video on the car screen while moving, after four checkboxes. **This spec leaves it out.**
+
+- The driver sees that screen too. A checkbox cannot tell who is looking at it.
+- Android Auto exits the app when it detects motion [doc]. Keeping the video up would mean defeating that safety check.
+- Law 22/2009 Article 106(1) requires full concentration, and its explanatory note names watching television or video as a distraction. Article 283 sets up to 3 months or Rp750,000. [search]
+
+**Instead:** when the car moves, the car screen drops the picture and the app offers "Continue on passenger's phone". The passenger scans the QR and the same video opens there at the same position, with sound on that phone. Nothing new appears on the driver's screen.
+
+## 4. Constraints
 
 - Phone needs **Android 15 or newer**. [doc]
 - Android Auto closes the app when it detects motion. [doc]
@@ -37,7 +63,7 @@ Personal use, sideloaded on one Samsung phone. The official YouTube app for Andr
 - **Games** are the only parked category documented as live; video is early access. [doc] The app would therefore declare itself as `game`, with `video` as a build option. Side effect: Samsung may list it with games. [judgment]
 - Google blocks its OAuth sign-in inside Android WebView. [doc]
 
-## 4. Design
+## 5. Design
 
 One Android app (Kotlin). The phone runs everything; the car is a second display.
 
@@ -69,7 +95,7 @@ Phone                                         Car display
 
 C is the fallback if login fails with A.
 
-## 5. Risks
+## 6. Risks
 
 | Risk | Check | If it fails |
 |---|---|---|
@@ -78,21 +104,24 @@ C is the fallback if login fails with A.
 | YouTube changes its site | Ongoing | Update the app |
 | Desktop page too small on the car screen | M1 | Switch to the mobile site |
 
-## 6. Milestones
+## 7. Milestones
 
 1. **M1, prove it in the car:** R1, R2 and R5. Go/no-go.
-2. **M2, phone remote:** R3 and R4.
-3. **M3, polish:** R6, plus fixes from real use.
+2. **M2, phone remote:** R3, R4, F1, F4, F5.
+3. **M3, car home:** R6, F7, and the Figma look.
+4. **M4, on the move:** F2, F3, F6.
+5. **M5, extras:** F8, F9.
 
 **Testing:** unit tests for link handling run on the build machine. Everything else needs the phone and the car, because Android Auto cannot be tested in the cloud build environment.
 
 **Build needs:** network access to `dl.google.com` (Android SDK) and `maven.mozilla.org` (GeckoView).
 
-## 7. Open questions
+## 8. Open questions
 
 1. Which Android version is on the phone? Below 15 blocks the project.
 2. Is Android Auto on the EX2 wired or through a wireless dongle?
 3. Is option A (large APK) acceptable?
+4. Is this still for personal use, or a product to sell? Selling needs a legal check of YouTube's and the other services' terms and logos, and makes F10 much riskier. [judgment]
 
 ## References
 
@@ -100,5 +129,7 @@ C is the fallback if login fails with A.
 - [Parked games](https://developer.android.com/training/cars/parked/games)
 - [Video apps](https://developer.android.com/training/cars/parked/video)
 - [Testing and unknown sources](https://developer.android.com/training/cars/testing)
+- [Car app quality: driver distraction rules](https://developer.android.com/docs/quality-guidelines/car-app-quality)
+- [Law 22/2009 and concentration while driving](https://www.hukumonline.com/klinik/a/benarkah-ada-larangan-merokok-atau-mendengarkan-musik-saat-berkendara-lt5a9ca48610e11)
 - [Google sign-in blocked in WebViews](https://developers.googleblog.com/2021/06/upcoming-security-changes-to-googles-oauth-2.0-authorization-endpoint.html)
 - [AA Tube, similar project](https://github.com/eberhard0/aa-tube)
