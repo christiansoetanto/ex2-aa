@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EX2 Tube</string>
+    <string name="share_label">Play in car</string>
+    <string name="share_queue_label">Add to car queue</string>
+    <string name="sign_in">Sign in to Google</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_remote">Remote</string>
+    <string name="tab_services">Services</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="car_open">Car screen is open</string>
+    <string name="car_open_hint">Anything you pick here opens in the car.</string>
+    <string name="car_closed">Car screen is closed</string>
+    <string name="car_closed_hint">Park, then open EX2 Tube on the car screen.</string>
+    <string name="car_audio">Only sound in the car</string>
+    <string name="car_audio_hint">The picture is off. A passenger can go on watching on their own phone.</string>
+    <string name="car_queued">Ready to open</string>
+    <string name="car_queued_hint">It starts when you open EX2 Tube on the car screen.</string>
+
+    <string name="car_screen">Car screen</string>
+    <string name="car_screen_hint">Tap an icon to open it on the car screen.</string>
+    <string name="car_home">Car home</string>
+    <string name="continue_watching">Continue watching</string>
+    <string name="queue">Queue</string>
+    <string name="favorites">Favorites</string>
+    <string name="history">History</string>
+    <string name="library_empty">Videos you watch, star or queue show up here.</string>
+    <string name="remove">Remove %1$s</string>
+
+    <string name="remote_title">Remote</string>
+    <string name="remote_hint">Control the car screen from your phone.</string>
+    <string name="search_hint">Search YouTube or paste a link</string>
+    <string name="send">Send to car</string>
+    <string name="nothing_playing">Nothing playing</string>
+    <string name="previous">Previous</string>
+    <string name="rewind">Back 10 seconds</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="forward">Forward 10 seconds</string>
+    <string name="next">Next</string>
+    <string name="seek">Playback position</string>
+    <string name="back">Back</string>
+    <string name="favorite">Favorite</string>
+    <string name="unfavorite">Unfavorite</string>
+    <string name="resume">Resume</string>
+    <string name="fullscreen">Fullscreen</string>
+    <string name="reload">Reload</string>
+    <string name="other_ways">Other ways to control</string>
+    <string name="touchpad">Touchpad</string>
+    <string name="touchpad_hint">Use your phone as the car touchscreen</string>
+    <string name="touchpad_title">Car screen touchpad</string>
+    <string name="touchpad_subtitle">Blue area = car screen. Tap, swipe, or pinch.</string>
+    <string name="touchpad_area">This area = car screen\nTap, swipe, or pinch to zoom</string>
+    <string name="touchpad_closed">Open EX2 Tube on the car screen first</string>
+
+    <string name="passenger">Passenger</string>
+    <string name="passenger_hint">Watch or control from a passenger’s own phone</string>
+    <string name="passenger_watch">Watch on passenger’s phone</string>
+    <string name="passenger_watch_hint">Scan to open “%1$s” from %2$s in the phone’s own YouTube app.</string>
+    <string name="passenger_watch_none">Play a video first. Its code then shows here.</string>
+    <string name="passenger_control">Control from passenger’s phone</string>
+    <string name="passenger_control_hint">The passenger scans a code and gets a remote in their browser. Both phones must be on the same Wi-Fi or hotspot.</string>
+    <string name="passenger_control_on">Join the same Wi-Fi or hotspot as the driver’s phone, then scan.</string>
+    <string name="passenger_start">Show the code</string>
+    <string name="passenger_stop">Turn off</string>
+    <string name="no_wifi">Connect the driver’s phone to Wi-Fi or turn on its hotspot first</string>
+
+    <string name="services_title">Services</string>
+    <string name="services_hint">Tap one to open it on the car screen.</string>
+    <string name="youtube">YouTube</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="subscriptions">Subscriptions</string>
+    <string name="watch_later">Watch later</string>
+    <string name="youtube_history">YouTube history</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="account">Account</string>
+    <string name="sign_in_hint">Sign in here once. The car uses the same account.</string>
+    <string name="sign_in_checking">Checking whether you are signed in…</string>
+    <string name="signed_in">Signed in to Google</string>
+    <string name="signed_in_hint">The car screen uses this account.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_title">Sign out of Google?</string>
+    <string name="sign_out_hint">Only EX2 Tube forgets the account. Your other apps stay signed in.</string>
+    <string name="cancel">Cancel</string>
+    <string name="playback">Playback</string>
+    <string name="keep_audio">Keep sound when the car moves</string>
+    <string name="keep_audio_hint">The picture always goes away. YouTube may still pause it without Premium.</string>
+    <string name="desktop_site">Desktop site</string>
+    <string name="desktop_site_hint">Turn off if buttons on the car screen are too small. The Fullscreen button on the remote needs the desktop site.</string>
+    <string name="testing">Testing</string>
+    <string name="test_here">Open car screen on this phone</string>
+    <string name="test_here_hint">Try the app without the car. Press Home to act as if the car moved.</string>
+    <string name="test_sound">Play only the sound here</string>
+    <string name="test_sound_hint">Plays your last video the way the car’s driving screen does. Pause it in the notification.</string>
+    <string name="nothing_to_play">Nothing to play yet. Watch or queue a video first.</string>
+    <string name="not_in_lists">Not in your lists. Queue it on the phone while parked.</string>
+    <string name="sound_failed">YouTube did not start the sound. Try again, or open it on the car screen while parked.</string>
+    <string name="privacy">Privacy</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_history_hint">Videos saved: %1$d. Stored only on this phone.</string>
+
+    <string name="not_youtube">That is not a YouTube link</string>
+    <string name="not_video">That is not a YouTube video</string>
+    <string name="queued">Added to the car queue</string>
+    <string name="untitled">YouTube video</string>
+</resources>

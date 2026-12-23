@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "EX2 Tube account check",
+  "version": "1.0",
+  "browser_specific_settings": { "gecko": { "id": "account@ex2tube" } },
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://music.youtube.com/*"],
+      "js": ["account.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
