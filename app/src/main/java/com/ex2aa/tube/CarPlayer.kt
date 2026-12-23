@@ -20,13 +20,14 @@ import org.mozilla.geckoview.MediaSession
  * The browser tab shown in the car. The phone remote and the car screen run in the same process,
  * so the remote simply calls this object. Main thread only.
  */
-@SuppressLint("StaticFieldLeak") // Only ever holds the application context.
+@SuppressLint("StaticFieldLeak") // Holds the application context, and the car view until detach().
 object CarPlayer {
     private const val TAG = "CarPlayer"
 
     private lateinit var appContext: Context
     private var runtime: GeckoRuntime? = null
     private var session: GeckoSession? = null
+    private var carView: GeckoView? = null
     private var media: MediaSession? = null
     private var pendingUrl: String? = null
     private var canGoBack = false
@@ -74,7 +75,16 @@ object CarPlayer {
             session = it
             if (pendingUrl == null) pendingUrl = YouTubeLinks.HOME
         }
+        // A tab can only be in one view, and an old car screen may not be destroyed yet.
+        carView?.releaseSession()
         view.setSession(tab)
+        carView = view
+    }
+
+    fun detach(view: GeckoView) {
+        if (carView !== view) return
+        view.releaseSession()
+        carView = null
     }
 
     fun carStarted() {

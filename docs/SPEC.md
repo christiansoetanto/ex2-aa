@@ -1,6 +1,6 @@
 # EX2 Tube: spec
 
-Status: **draft 2, waiting for approval.** Adds the designer's Figma screens (section 3).
+Status: **approved 2026-12-23.** Milestone 1 is built and waiting for the test in the car.
 
 Each technical claim is tagged: **[doc]** confirmed in Google's documentation, **[search]** seen only in search summaries, **[judgment]** engineering opinion, not tested.
 
@@ -42,8 +42,8 @@ Personal use, sideloaded on one Samsung phone. The official YouTube app for Andr
 | F7 | Car home, continue watching, favourites, queue | **Build, M3** | Stored on the phone only |
 | F8 | Fill screen, cinema mode, data saver, audio sync | **M5** | Audio sync needs a trial: a web player may not allow an offset [judgment] |
 | F9 | Netflix, Disney+, Vidio and others | **Try, M5** | Copy-protected video may be low resolution or refuse to play in GeckoView [judgment]. No promises per service |
-| F10 | Block ads and trackers | **Open** | Risky if the app is sold, see section 8 |
-| F11 | Affiliate and bulk packages | **Open** | Means a product for sale, not personal use, see section 8 |
+| F10 | Block ads and trackers | **Undecided** | Not in any milestone yet |
+| F11 | Affiliate and bulk packages | **Dropped** | Personal use only |
 
 ### Passenger mode
 
@@ -116,12 +116,12 @@ C is the fallback if login fails with A.
 
 **Build needs:** network access to `dl.google.com` (Android SDK) and `maven.mozilla.org` (GeckoView).
 
-## 8. Open questions
+## 8. Answers
 
-1. Which Android version is on the phone? Below 15 blocks the project.
-2. Is Android Auto on the EX2 wired or through a wireless dongle?
-3. Is option A (large APK) acceptable?
-4. Is this still for personal use, or a product to sell? Selling needs a legal check of YouTube's and the other services' terms and logos, and makes F10 much riskier. [judgment]
+1. Phone: newer than Android 15.
+2. Android Auto connection: wired and wireless both have to work.
+3. Large APK: accepted.
+4. Use: personal. F10 (ad blocking) stays undecided and F11 (affiliate, bulk packages) is dropped.
 
 ## References
 

@@ -33,7 +33,7 @@ class CarActivity : Activity() {
     }
 
     override fun onDestroy() {
-        geckoView.releaseSession()
+        CarPlayer.detach(geckoView)
         super.onDestroy()
     }
 }

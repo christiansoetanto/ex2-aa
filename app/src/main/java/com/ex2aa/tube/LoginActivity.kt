@@ -30,9 +30,9 @@ class LoginActivity : Activity() {
                 perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>,
                 hasUserGesture: Boolean,
             ) {
-                val uri = Uri.parse(url.orEmpty())
-                // /signin is the hop that sets YouTube's cookies; anything after it means done.
-                if (YouTubeLinks.isYouTubeHost(uri.host) && uri.path != "/signin") {
+                // There is no address bar, so show whose page is asking for the password.
+                actionBar?.subtitle = Uri.parse(url.orEmpty()).host
+                if (YouTubeLinks.isSignInFinished(url)) {
                     CarPlayer.reload()
                     finish()
                 }

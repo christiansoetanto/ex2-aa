@@ -26,6 +26,16 @@ object YouTubeLinks {
         return h == "youtube.com" || h.endsWith(".youtube.com")
     }
 
+    /**
+     * True once Google's sign-in has ended on YouTube itself. /signin and accounts.youtube.com come
+     * before that and set the login cookies, so they do not count.
+     */
+    fun isSignInFinished(url: String?): Boolean {
+        val uri = runCatching { URI(url.orEmpty()) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase()
+        return (host == "www.youtube.com" || host == "m.youtube.com") && uri.path != "/signin"
+    }
+
     private fun fromLink(link: String): String? {
         val uri = runCatching { URI(link) }.getOrNull() ?: return null
         val host = uri.host?.lowercase() ?: return null
