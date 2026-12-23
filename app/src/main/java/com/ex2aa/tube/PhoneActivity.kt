@@ -22,6 +22,8 @@ class PhoneActivity : ComponentActivity() {
                 onTouchpad = { startActivity(Intent(this, TouchpadActivity::class.java)) },
                 onPassenger = { startActivity(Intent(this, PassengerActivity::class.java)) },
                 onSignIn = { startActivity(Intent(this, LoginActivity::class.java)) },
+                onSignOut = { Account.signOut(this) },
+                onCheckAccount = { Account.checkIfUnknown(this) },
                 onTestHere = {
                     startActivity(
                         Intent(this, CarActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

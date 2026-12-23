@@ -33,6 +33,12 @@ class Library(private val prefs: SharedPreferences) {
     var keepAudio by mutableStateOf(prefs.getBoolean("keepAudio", true))
         private set
 
+    /** Null until a YouTube page has told us. */
+    var signedIn by mutableStateOf(
+        if (prefs.contains("signedIn")) prefs.getBoolean("signedIn", false) else null
+    )
+        private set
+
     val continueWatching: Video? get() = history.firstOrNull { !it.finished }
 
     fun watched(video: Video) {
@@ -80,6 +86,11 @@ class Library(private val prefs: SharedPreferences) {
     fun keepAudio(value: Boolean) {
         keepAudio = value
         prefs.edit { putBoolean("keepAudio", value) }
+    }
+
+    fun signedIn(value: Boolean) {
+        signedIn = value
+        prefs.edit { putBoolean("signedIn", value) }
     }
 
     private fun write(key: String, videos: List<Video>) {

@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Slider
@@ -36,6 +37,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -79,6 +81,8 @@ fun PhoneApp(
     onTouchpad: () -> Unit,
     onPassenger: () -> Unit,
     onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+    onCheckAccount: () -> Unit,
     onTestHere: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
@@ -95,7 +99,10 @@ fun PhoneApp(
                     Tab.Home -> HomeTab(CarPlayer.library)
                     Tab.Remote -> RemoteTab(CarPlayer.library, onSend, onTouchpad, onPassenger)
                     Tab.Services -> ServicesTab()
-                    Tab.Settings -> SettingsTab(CarPlayer.library, onSignIn, onTestHere)
+                    Tab.Settings -> {
+                        LaunchedEffect(Unit) { onCheckAccount() }
+                        SettingsTab(CarPlayer.library, onSignIn, onSignOut, onTestHere)
+                    }
                 }
             }
             TabBar(tab) { tab = it }
@@ -467,15 +474,15 @@ private fun ServicesTab() {
 // --- Settings ---
 
 @Composable
-private fun SettingsTab(library: Library, onSignIn: () -> Unit, onTestHere: () -> Unit) {
+private fun SettingsTab(
+    library: Library,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+    onTestHere: () -> Unit,
+) {
     ScreenTitle(R.string.settings_title)
     SectionTitle(R.string.account)
-    SoftCard(onClick = onSignIn) {
-        InfoRow(R.drawable.ic_account_circle, Look.Sky, stringResource(R.string.sign_in),
-            stringResource(R.string.sign_in_hint)) {
-            Symbol(R.drawable.ic_chevron_right, tint = Look.Muted)
-        }
-    }
+    AccountCard(library.signedIn, onSignIn, onSignOut)
     SectionTitle(R.string.playback)
     SoftCard {
         SwitchRow(R.drawable.ic_volume_up, Look.Sky, R.string.keep_audio, R.string.keep_audio_hint,
@@ -495,6 +502,47 @@ private fun SettingsTab(library: Library, onSignIn: () -> Unit, onTestHere: () -
     SoftCard(onClick = { library.clearHistory() }) {
         InfoRow(R.drawable.ic_delete, Look.Coral, stringResource(R.string.clear_history),
             stringResource(R.string.clear_history_hint, library.history.size))
+    }
+}
+
+@Composable
+private fun AccountCard(signedIn: Boolean?, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    if (signedIn == true) {
+        SoftCard {
+            InfoRow(R.drawable.ic_account_circle, Look.Primary, stringResource(R.string.signed_in),
+                stringResource(R.string.signed_in_hint)) {
+                TextButton({ asking = true }) {
+                    Text(stringResource(R.string.sign_out), style = Look.strong(14.sp).copy(color = Look.Blue))
+                }
+            }
+        }
+    } else {
+        SoftCard(onClick = onSignIn) {
+            InfoRow(R.drawable.ic_account_circle, Look.Sky, stringResource(R.string.sign_in),
+                stringResource(if (signedIn == null) R.string.sign_in_checking else R.string.sign_in_hint)) {
+                Symbol(R.drawable.ic_chevron_right, tint = Look.Muted)
+            }
+        }
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.sign_out_title), style = Look.heading(22.sp)) },
+            text = { Text(stringResource(R.string.sign_out_hint), style = Look.body(15.sp)) },
+            confirmButton = {
+                TextButton({
+                    asking = false
+                    onSignOut()
+                }) { Text(stringResource(R.string.sign_out), style = Look.strong(15.sp).copy(color = Look.Blue)) }
+            },
+            dismissButton = {
+                TextButton({ asking = false }) {
+                    Text(stringResource(R.string.cancel), style = Look.strong(15.sp).copy(color = Look.Blue))
+                }
+            },
+            containerColor = Color.White,
+        )
     }
 }
 

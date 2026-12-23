@@ -111,6 +111,7 @@ object CarPlayer {
 
     fun attach(context: Context, view: GeckoView, root: View) {
         val tab = session ?: newSession().also {
+            Account.watch(context, it)
             it.open(runtime(context))
             session = it
         }

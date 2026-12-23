@@ -82,6 +82,7 @@ Phone                                         Car display
 
 - **CarPlayer** owns the browser tab and playback state. The remote calls it directly, so there is no network protocol or pairing.
 - **Login** happens in a phone screen that shares cookies with the car tab. The app never sees or stores the password; the engine stores the session cookies in the app's private storage.
+- **Sign-in status** comes from a small built-in browser extension that reports only yes or no from YouTube's pages.
 - **Controls** use the browser's media session (the API behind lock-screen controls), not scripts injected into YouTube's page. Fullscreen is the exception: it sends YouTube's `f` shortcut.
 - **Links** from the phone are limited to YouTube addresses.
 

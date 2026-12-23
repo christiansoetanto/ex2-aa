@@ -34,6 +34,7 @@ class ScreenshotTest {
         CarPlayer.init(RuntimeEnvironment.getApplication())
         CarPlayer.library.apply {
             clearHistory()
+            signedIn(true)
             watched(Video("a", "Geely EX2 long distance review", 754, 1830))
             watched(Video("b", "What Can You Do? | Action Song for Kids", 95, 214))
             if (!isFavorite("c")) toggleFavorite(Video("c", "Lo-fi mix for a quiet evening in the car", 0, 0))
@@ -44,7 +45,7 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = PHONE)
     fun phone() {
-        compose.setContent { PhoneApp({ true }, {}, {}, {}, {}) }
+        compose.setContent { PhoneApp({ true }, {}, {}, {}, {}, {}, {}) }
         listOf("Home", "Remote", "Services", "Settings").forEach { tab ->
             compose.onNodeWithText(tab).performClick()
             save("phone-${tab.lowercase()}")

@@ -3,6 +3,7 @@ package com.ex2aa.tube
 import android.app.Activity
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
@@ -34,7 +35,9 @@ class LoginActivity : Activity() {
                 // There is no address bar, so show whose page is asking for the password.
                 actionBar?.subtitle = Uri.parse(url.orEmpty()).host
                 if (YouTubeLinks.isSignInFinished(url)) {
+                    CarPlayer.library.signedIn(true)
                     CarPlayer.reload()
+                    Toast.makeText(this@LoginActivity, R.string.signed_in, Toast.LENGTH_SHORT).show()
                     finish()
                 }
             }

@@ -99,6 +99,20 @@ class PhoneActivityTest {
     }
 
     @Test
+    fun settingsShowTheAccountAndAskBeforeSigningOut() {
+        CarPlayer.init(context)
+        CarPlayer.library.signedIn(true)
+        open()
+        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithText("Signed in to Google").assertIsDisplayed()
+        compose.onNodeWithText("Sign out").performClick()
+        compose.onNodeWithText("Sign out of Google?").assertIsDisplayed()
+        compose.onNodeWithText("Cancel").performClick()
+        CarPlayer.library.signedIn(false)
+        compose.onNodeWithText("Sign in to Google").assertIsDisplayed()
+    }
+
+    @Test
     fun badLinkStaysInTheBox() {
         open()
         compose.onNodeWithText("Remote").performClick()

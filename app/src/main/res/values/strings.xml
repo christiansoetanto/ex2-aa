@@ -78,6 +78,13 @@
     <string name="settings_title">Settings</string>
     <string name="account">Account</string>
     <string name="sign_in_hint">Sign in here once. The car uses the same account.</string>
+    <string name="sign_in_checking">Checking whether you are signed in…</string>
+    <string name="signed_in">Signed in to Google</string>
+    <string name="signed_in_hint">The car screen uses this account.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_title">Sign out of Google?</string>
+    <string name="sign_out_hint">Only EX2 Tube forgets the account. Your other apps stay signed in.</string>
+    <string name="cancel">Cancel</string>
     <string name="playback">Playback</string>
     <string name="keep_audio">Keep sound when the car moves</string>
     <string name="keep_audio_hint">The picture always goes away. YouTube may still pause it without Premium.</string>

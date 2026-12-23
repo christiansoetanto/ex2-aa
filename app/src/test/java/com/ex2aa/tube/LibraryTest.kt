@@ -70,6 +70,15 @@ class LibraryTest {
     }
 
     @Test
+    fun signInIsUnknownUntilReported() {
+        assertNull(library.signedIn)
+        library.signedIn(true)
+        assertEquals(true, Library(prefs).signedIn)
+        library.signedIn(false)
+        assertEquals(false, Library(prefs).signedIn)
+    }
+
+    @Test
     fun favoriteToggles() {
         library.toggleFavorite(a)
         assertTrue(library.isFavorite("a"))

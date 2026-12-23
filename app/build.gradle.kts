@@ -16,8 +16,8 @@ android {
         // 34 on purpose: from 35, audio focus is refused unless the app is the top app, and here
         // the phone may be showing something else while the car plays.
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
 
         // "game" is the only parked category Google documents as live on Android Auto.
         // Try -PappCategory=video if the app does not show up in the car.
