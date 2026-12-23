@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EX2 Tube</string>
+    <string name="share_label">Play in car</string>
+    <string name="sign_in">Sign in to Google</string>
+    <string name="status_car_open">Car screen is open</string>
+    <string name="status_car_closed">Park, then open EX2 Tube on the car screen</string>
+    <string name="status_queued">Ready to play. Open EX2 Tube on the car screen</string>
+    <string name="nothing_playing">Nothing playing</string>
+    <string name="input_hint">Search YouTube or paste a link</string>
+    <string name="send">Send to car</string>
+    <string name="previous">Previous</string>
+    <string name="rewind">−10s</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="forward">+10s</string>
+    <string name="next">Next</string>
+    <string name="fullscreen">Fullscreen</string>
+    <string name="back">Back</string>
+    <string name="home">Home</string>
+    <string name="reload">Reload</string>
+    <string name="seek">Playback position</string>
+    <string name="not_youtube">That is not a YouTube link</string>
+    <string name="time_format">%1$s / %2$s</string>
+</resources>
