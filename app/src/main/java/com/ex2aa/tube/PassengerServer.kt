@@ -56,8 +56,10 @@ class PassengerServer(
     }
 
     override fun close() {
-        socket.close()
+        // Workers first: a phone can still connect in the instant the socket closes, and must then
+        // be hung up on instead of answered.
         workers.shutdownNow()
+        socket.close()
     }
 
     private fun serve(client: Socket) {

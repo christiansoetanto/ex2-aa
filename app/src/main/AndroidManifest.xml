@@ -61,12 +61,9 @@
             android:exported="false"
             android:theme="@style/PhoneTheme" />
 
-        <!-- Also the car's music screen, which Android Auto draws and allows while driving.
+        <!-- It can also be the car's music screen, but do not declare that to Android Auto here
+             (com.google.android.gms.car.application): in the EX2 it hid the parked screen.
              Open to other apps, but it checks who is asking: see onGetRoot. -->
-        <meta-data
-            android:name="com.google.android.gms.car.application"
-            android:resource="@xml/automotive_app_desc" />
-
         <service
             android:name=".PlaybackService"
             android:exported="true"

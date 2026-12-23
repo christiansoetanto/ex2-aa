@@ -1,6 +1,6 @@
 # EX2 Tube: spec
 
-Status: **approved 2026-12-23.** Milestones 1 to 4 and the driving screen (F2b) are built. On a phone, sign-in and video playback have been seen working. Nothing has run in the car yet, so the go/no-go in M1 is still open.
+Status: **approved 2026-12-23.** Milestones 1 to 4 and the driving screen (F2b) are built. On a phone, sign-in and video playback have been seen working. In the EX2, the parked screen opens. Video, sound and driving off have not all been confirmed there yet, so the go/no-go in M1 is still open.
 
 Each technical claim is tagged: **[doc]** confirmed in Google's documentation, **[search]** seen only in search summaries, **[judgment]** engineering opinion, not tested.
 
@@ -35,7 +35,7 @@ Personal use, sideloaded on one Samsung phone. The official YouTube app for Andr
 |---|---|---|---|
 | F1 | Open a service on the car screen from the phone ("Tap an icon") | **Build, M2** | Works while EX2 Tube is open on the car. If it is closed, the choice is queued and opens when the user taps the app icon in the car; a phone app most likely cannot start itself on the Android Auto display [judgment] |
 | F2 | Car moving: hide video, keep audio | **Build, M4, if it works in the car** | Android Auto closes the parked app on motion [doc], so audio must continue through a separate media service, like a music app. YouTube's website may refuse to play in the background without Premium [judgment] |
-| F2b | Driving screen: start sound while driving | **Built, after M4** | A media app that Android Auto draws itself: Continue watching, Queue, Favorites and History, with covers, play controls, a favorite button and voice for known videos. No video. Two open questions: Google does not say whether one app may be both a parked app and a media app, and YouTube may not start a video without a picture [judgment] |
+| F2b | Driving screen: start sound while driving | **Built, but switched off** | A media app that Android Auto draws itself, without video. It worked in the EX2 on 2026-12-23, with lists and covers, but the parked video screen was then missing from the car. Without the media declaration the parked screen came back. So one app cannot be both there, and a driving screen would need a second, small app |
 | F3 | Passenger watches while moving | **Built differently, M4** | On the passenger's own phone, not the car screen. See below |
 | F4 | Remote: search, seek, play/pause, ±10 s, previous/next, back | **Build, M2** | |
 | F5 | Touchpad | **Build, M2** | Sends touches to our own car tab only |

@@ -19,14 +19,12 @@ Personal, sideloaded app. See the [spec](docs/SPEC.md).
 - **Share** in the YouTube app offers **Play in car** and **Add to car queue**.
 - **Passenger** (on the remote and on the car home): a QR code to go on watching on their own phone, and one to
   control the car from it. The second needs both phones on the same Wi-Fi or hotspot.
-- **While driving:** open EX2 Tube among the car's music apps. It plays the sound of your queue, favorites and history,
-  with no video. Android Auto may show EX2 Tube twice: one entry is this, the other is the parked screen.
 - When the car moves, the picture goes away. The sound can go on; see **Settings**.
 
 ## Test without the car
 
 - **Phone only:** **Settings**, **Open car screen on this phone**. Use split screen to try the remote next to it.
-- **Driving screen, phone only:** **Settings**, **Play only the sound here**. This tests the sound, not the car's screen.
+- **Sound only, phone only:** **Settings**, **Play only the sound here**.
 - **Phone and computer:** Google's Desktop Head Unit acts as the car. Install **Android Auto Desktop Head Unit
   Emulator** from Android Studio's SDK Manager, connect the phone by USB and run `desktop-head-unit --usb`. Or tap
   **Start head unit server** in Android Auto's menu, run `adb forward tcp:5277 tcp:5277`, then `desktop-head-unit`.

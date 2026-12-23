@@ -14,9 +14,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.net.ConnectException
 import java.net.InetAddress
 import java.net.Socket
+import java.net.SocketException
 
 /** Talks to the real server over a real local socket. */
 @RunWith(RobolectricTestRunner::class)
@@ -80,11 +80,21 @@ class PassengerTest {
         assertTrue(send("GET / HTTP/1.1\r\n\r\n").startsWith("HTTP/1.1 200"))
     }
 
-    @Test(expected = ConnectException::class)
-    fun closingCutsEveryoneOff() {
-        val port = server.port
-        server.close()
-        Socket(InetAddress.getLoopbackAddress(), port).close()
+    @Test
+    fun closingCutsEveryoneOff() = repeat(200) {
+        val closed = PassengerServer(InetAddress.getLoopbackAddress(), "secret", "<page>".toByteArray(), api)
+        closed.close()
+        // Usually refused. Right at closing, Android may still connect, but nobody answers.
+        val answer = try {
+            Socket(InetAddress.getLoopbackAddress(), closed.port).use {
+                it.soTimeout = 2_000
+                it.getOutputStream().write("GET / HTTP/1.1\r\n\r\n".toByteArray())
+                it.getInputStream().readBytes().decodeToString()
+            }
+        } catch (_: SocketException) {
+            ""
+        }
+        assertEquals("", answer)
     }
 
     @Test
