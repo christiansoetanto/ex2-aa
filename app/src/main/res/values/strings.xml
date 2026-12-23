@@ -93,6 +93,11 @@
     <string name="testing">Testing</string>
     <string name="test_here">Open car screen on this phone</string>
     <string name="test_here_hint">Try the app without the car. Press Home to act as if the car moved.</string>
+    <string name="test_sound">Play only the sound here</string>
+    <string name="test_sound_hint">Plays your last video the way the car’s driving screen does. Pause it in the notification.</string>
+    <string name="nothing_to_play">Nothing to play yet. Watch or queue a video first.</string>
+    <string name="not_in_lists">Not in your lists. Queue it on the phone while parked.</string>
+    <string name="sound_failed">YouTube did not start the sound. Try again, or open it on the car screen while parked.</string>
     <string name="privacy">Privacy</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_hint">Videos saved: %1$d. Stored only on this phone.</string>

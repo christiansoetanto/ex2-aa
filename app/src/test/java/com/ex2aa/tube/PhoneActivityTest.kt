@@ -1,7 +1,9 @@
 package com.ex2aa.tube
 
 import android.content.ComponentName
+import android.app.SearchManager
 import android.content.Intent
+import android.provider.MediaStore
 import android.view.MotionEvent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -89,6 +92,14 @@ class PhoneActivityTest {
         open(share(PhoneActivity::class.java.name, video))
         assertTrue(CarPlayer.hasPending)
         compose.onNodeWithText("Ready to open").assertIsDisplayed()
+    }
+
+    @Test
+    fun unknownSpokenVideoBecomesASearchForTheCar() {
+        open(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+            .setClass(context, PhoneActivity::class.java).putExtra(SearchManager.QUERY, "go talks"))
+        assertTrue(CarPlayer.hasPending)
+        assertFalse(CarPlayer.audioOnly)
     }
 
     @Test

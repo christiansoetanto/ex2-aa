@@ -80,6 +80,14 @@ object CarPlayer {
 
     /** Whether play, seek and so on have something to act on. */
     val canControl get() = (carOpen || audioOnly) && hasMedia
+
+    /** A video asked for without a picture, until its sound starts. */
+    var starting by mutableStateOf<Video?>(null)
+        private set
+
+    /** What went wrong on the car's music screen, as a string resource. */
+    var problem by mutableStateOf<Int?>(null)
+        private set
     val hasPending get() = pendingUrl != null
     val title get() = mediaTitle ?: pageTitle
 
@@ -110,16 +118,18 @@ object CarPlayer {
     // --- Car screen lifecycle ---
 
     fun attach(context: Context, view: GeckoView, root: View) {
-        val tab = session ?: newSession().also {
-            Account.watch(context, it)
-            it.open(runtime(context))
-            session = it
-        }
+        val tab = openSession(context)
         // A tab can only be in one view, and an old car screen may not be destroyed yet.
         carView?.releaseSession()
         view.setSession(tab)
         carView = view
         carRoot = root
+    }
+
+    private fun openSession(context: Context): GeckoSession = session ?: newSession().also {
+        Account.watch(context, it)
+        it.open(runtime(context))
+        session = it
     }
 
     fun detach(view: GeckoView) {
@@ -165,10 +175,52 @@ object CarPlayer {
     /** Ends playback that outlived the car screen. */
     fun stopAudio() {
         if (!audioOnly) return
+        starting = null
         saveProgress()
         audioOnly = false
         media?.pause()
         abandonFocus()
+    }
+
+    // --- The car's music screen: sound only, so it also works while driving ---
+
+    /** Plays [video] in the car screen if that is open, and otherwise only its sound. */
+    fun listen(video: Video) {
+        problem = null
+        if (!carOpen) {
+            soundOnly()
+            openSession(appContext).setActive(false)
+            starting = video
+        }
+        play(video)
+    }
+
+    /** Picks up where the user left off. Returns false if there is nothing to play. */
+    fun resume(): Boolean {
+        if (playing) return true
+        if (hasMedia) {
+            problem = null
+            if (!carOpen) soundOnly()
+            togglePlay()
+            return true
+        }
+        val video = library.continueWatching ?: library.queue.firstOrNull()
+            ?: library.favorites.firstOrNull() ?: return false
+        listen(video)
+        return true
+    }
+
+    /** Shows [message] on the music screen instead of the sound that was asked for. */
+    fun fail(message: Int) {
+        starting = null
+        problem = message
+    }
+
+    private fun soundOnly() {
+        audioOnly = true
+        leaving = false
+        // Now, not once it plays: Android allows this only right after the user's tap.
+        PlaybackService.start(appContext)
     }
 
     // --- Commands ---
@@ -326,6 +378,7 @@ object CarPlayer {
     private fun recover() {
         Log.w(TAG, "Content process gone, reopening")
         clearMedia()
+        if (starting != null) fail(R.string.sound_failed)
         fullscreen = false
         canGoBack = false
         videoId = null
@@ -422,8 +475,10 @@ object CarPlayer {
             }
             setPosition(positionSec)
             playing = true
+            starting = null
+            problem = null
             requestFocus()
-            if (library.keepAudio) PlaybackService.start(appContext)
+            if (library.keepAudio || audioOnly) PlaybackService.start(appContext)
         }
 
         override fun onPause(session: GeckoSession, mediaSession: MediaSession) = stopped()

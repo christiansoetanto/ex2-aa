@@ -28,6 +28,8 @@ object YouTubeLinks {
     fun shareUrl(videoId: String, startSec: Int) =
         "https://youtu.be/$videoId" + if (startSec > 0) "?t=$startSec" else ""
 
+    fun isVideoId(text: String?) = text != null && VIDEO_ID.matches(text)
+
     /** The video a page on the main or mobile site is showing, if any. */
     fun videoId(url: String?): String? {
         val uri = runCatching { URI(url.orEmpty()) }.getOrNull() ?: return null

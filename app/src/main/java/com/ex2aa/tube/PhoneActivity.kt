@@ -1,7 +1,9 @@
 package com.ex2aa.tube
 
+import android.app.SearchManager
 import android.content.Intent
 import android.os.Bundle
+import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -24,6 +26,9 @@ class PhoneActivity : ComponentActivity() {
                 onSignIn = { startActivity(Intent(this, LoginActivity::class.java)) },
                 onSignOut = { Account.signOut(this) },
                 onCheckAccount = { Account.checkIfUnknown(this) },
+                onTestSound = {
+                    if (!CarPlayer.resume()) toast(R.string.nothing_to_play)
+                },
                 onTestHere = {
                     startActivity(
                         Intent(this, CarActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -42,13 +47,26 @@ class PhoneActivity : ComponentActivity() {
     }
 
     private fun handleShare(intent: Intent) {
-        if (intent.action != Intent.ACTION_SEND) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+            playSpoken(intent.getStringExtra(SearchManager.QUERY).orEmpty())
+        }
+        if (intent.action != Intent.ACTION_SEND) return
         val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
         if (intent.component?.className == QUEUE_SHARE) {
             enqueue(text, intent.getStringExtra(Intent.EXTRA_SUBJECT))
         } else {
             send(text)
+        }
+    }
+
+    /** "Play … on EX2 Tube", said to the phone. A video we do not know becomes a search for the car. */
+    private fun playSpoken(words: String) {
+        val known = CarMenu.search(CarPlayer.library, words)
+        when {
+            known != null -> CarPlayer.listen(known)
+            words.isNotBlank() -> send(words)
+            !CarPlayer.resume() -> toast(R.string.nothing_to_play)
         }
     }
 

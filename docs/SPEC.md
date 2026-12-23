@@ -1,6 +1,6 @@
 # EX2 Tube: spec
 
-Status: **approved 2026-12-23.** Milestones 1 to 4 are built. None has run on a phone or in the car yet, so the go/no-go in M1 is still open.
+Status: **approved 2026-12-23.** Milestones 1 to 4 and the driving screen (F2b) are built. On a phone, sign-in and video playback have been seen working. Nothing has run in the car yet, so the go/no-go in M1 is still open.
 
 Each technical claim is tagged: **[doc]** confirmed in Google's documentation, **[search]** seen only in search summaries, **[judgment]** engineering opinion, not tested.
 
@@ -35,6 +35,7 @@ Personal use, sideloaded on one Samsung phone. The official YouTube app for Andr
 |---|---|---|---|
 | F1 | Open a service on the car screen from the phone ("Tap an icon") | **Build, M2** | Works while EX2 Tube is open on the car. If it is closed, the choice is queued and opens when the user taps the app icon in the car; a phone app most likely cannot start itself on the Android Auto display [judgment] |
 | F2 | Car moving: hide video, keep audio | **Build, M4, if it works in the car** | Android Auto closes the parked app on motion [doc], so audio must continue through a separate media service, like a music app. YouTube's website may refuse to play in the background without Premium [judgment] |
+| F2b | Driving screen: start sound while driving | **Built, after M4** | A media app that Android Auto draws itself: Continue watching, Queue, Favorites and History, with covers, play controls, a favorite button and voice for known videos. No video. Two open questions: Google does not say whether one app may be both a parked app and a media app, and YouTube may not start a video without a picture [judgment] |
 | F3 | Passenger watches while moving | **Built differently, M4** | On the passenger's own phone, not the car screen. See below |
 | F4 | Remote: search, seek, play/pause, ±10 s, previous/next, back | **Build, M2** | |
 | F5 | Touchpad | **Build, M2** | Sends touches to our own car tab only |
@@ -83,6 +84,7 @@ Phone                                         Car display
 - **CarPlayer** owns the browser tab and playback state. The remote calls it directly, so there is no network protocol or pairing.
 - **Login** happens in a phone screen that shares cookies with the car tab. The app never sees or stores the password; the engine stores the session cookies in the app's private storage.
 - **Sign-in status** comes from a small built-in browser extension that reports only yes or no from YouTube's pages.
+- **Driving screen:** `PlaybackService` is a `MediaBrowserService`. It answers only this app and apps that came with the phone, such as Android Auto. Covers come from `i.ytimg.com`, are kept in the app's cache, and are handed out by a private content provider.
 - **Controls** use the browser's media session (the API behind lock-screen controls), not scripts injected into YouTube's page. Fullscreen is the exception: it sends YouTube's `f` shortcut.
 - **Links** from the phone are limited to YouTube addresses.
 

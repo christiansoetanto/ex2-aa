@@ -25,6 +25,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <intent-filter android:label="@string/share_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -57,10 +61,26 @@
             android:exported="false"
             android:theme="@style/PhoneTheme" />
 
+        <!-- Also the car's music screen, which Android Auto draws and allows while driving.
+             Open to other apps, but it checks who is asking: see onGetRoot. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
         <service
             android:name=".PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name=".Thumbnails"
+            android:authorities="com.ex2aa.tube.thumbnails"
             android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
+            android:grantUriPermissions="true" />
 
         <activity
             android:name=".LoginActivity"

@@ -45,7 +45,7 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = PHONE)
     fun phone() {
-        compose.setContent { PhoneApp({ true }, {}, {}, {}, {}, {}, {}) }
+        compose.setContent { PhoneApp({ true }, {}, {}, {}, {}, {}, {}, {}) }
         listOf("Home", "Remote", "Services", "Settings").forEach { tab ->
             compose.onNodeWithText(tab).performClick()
             save("phone-${tab.lowercase()}")

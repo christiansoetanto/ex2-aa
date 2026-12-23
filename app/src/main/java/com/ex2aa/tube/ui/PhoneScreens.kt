@@ -84,6 +84,7 @@ fun PhoneApp(
     onSignOut: () -> Unit,
     onCheckAccount: () -> Unit,
     onTestHere: () -> Unit,
+    onTestSound: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     Page {
@@ -101,7 +102,7 @@ fun PhoneApp(
                     Tab.Services -> ServicesTab()
                     Tab.Settings -> {
                         LaunchedEffect(Unit) { onCheckAccount() }
-                        SettingsTab(CarPlayer.library, onSignIn, onSignOut, onTestHere)
+                        SettingsTab(CarPlayer.library, onSignIn, onSignOut, onTestHere, onTestSound)
                     }
                 }
             }
@@ -479,6 +480,7 @@ private fun SettingsTab(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onTestHere: () -> Unit,
+    onTestSound: () -> Unit,
 ) {
     ScreenTitle(R.string.settings_title)
     SectionTitle(R.string.account)
@@ -495,6 +497,12 @@ private fun SettingsTab(
     SoftCard(onClick = onTestHere) {
         InfoRow(R.drawable.ic_smartphone, Look.Sky, stringResource(R.string.test_here),
             stringResource(R.string.test_here_hint)) {
+            Symbol(R.drawable.ic_chevron_right, tint = Look.Muted)
+        }
+    }
+    SoftCard(onClick = onTestSound) {
+        InfoRow(R.drawable.ic_music_note, Look.Sky, stringResource(R.string.test_sound),
+            stringResource(R.string.test_sound_hint)) {
             Symbol(R.drawable.ic_chevron_right, tint = Look.Muted)
         }
     }
