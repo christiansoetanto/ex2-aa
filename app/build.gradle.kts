@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// GitHub Actions numbers its builds, so that every release installs over the one before.
+val buildNumber = providers.gradleProperty("buildNumber").getOrElse("0").toInt()
+
 android {
     namespace = "com.ex2aa.tube"
     compileSdk {
@@ -16,13 +19,30 @@ android {
         // 34 on purpose: from 35, audio focus is refused unless the app is the top app, and here
         // the phone may be showing something else while the car plays.
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.4.0"
+        versionCode = 5 + buildNumber
+        versionName = "0.4.$buildNumber"
 
         // "game" is the only parked category Google documents as live on Android Auto.
         // Try -PappCategory=video if the app does not show up in the car.
         manifestPlaceholders["appCategory"] =
             providers.gradleProperty("appCategory").getOrElse("game")
+    }
+
+    signingConfigs {
+        // The key is not in the repository. Without it, a release build comes out unsigned.
+        providers.environmentVariable("SIGNING_KEYSTORE").orNull?.let { keystore ->
+            val password = providers.environmentVariable("SIGNING_PASSWORD").get().trim()
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = password
+                keyAlias = "ex2tube"
+                keyPassword = password
+            }
+        }
+    }
+
+    buildTypes {
+        release { signingConfig = signingConfigs.findByName("release") }
     }
 
     buildFeatures {

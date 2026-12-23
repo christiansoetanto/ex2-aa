@@ -5,7 +5,7 @@ Personal, sideloaded app. See the [spec](docs/SPEC.md).
 
 ## Install
 
-1. Install the APK on the phone (Android 15 or newer, 64-bit ARM).
+1. Install the APK from the [latest release](https://github.com/christiansoetanto/ex2-aa/releases/latest) on the phone (Android 15 or newer, 64-bit ARM).
 2. Open Android Auto settings, then tap **Version and permission info** 10 times to unlock developer settings.
 3. In the overflow menu, open **Developer settings** and turn on **Unknown sources**.
 4. Open EX2 Tube on the phone, then **Settings**, **Sign in to Google**.
@@ -41,5 +41,17 @@ Needs JDK 21, the Android SDK (platform 37.2) and network access to `dl.google.c
 
 The APK is written to `app/build/outputs/apk/debug/`. The tests draw every screen into
 `app/build/screenshots/`. If the car does not list the app, try `-PappCategory=video`.
+
+### Releases
+
+GitHub Actions tests every pull request. Every merge to `master` also builds a signed APK and publishes it as a
+release, with a version number one higher. This needs two repository secrets, under **Settings**, **Secrets and
+variables**, **Actions**:
+
+- `SIGNING_KEYSTORE_BASE64`: the PKCS12 keystore with the key `ex2tube`, as base64
+- `SIGNING_PASSWORD`: its password
+
+Keep a copy of both. With another key, phones refuse the update until the old app is uninstalled. A local build has a
+lower version number than a release, so it does not install over one either, unless you pass `-PbuildNumber=`.
 
 Fonts and icons are under the licenses in `licenses/`.
