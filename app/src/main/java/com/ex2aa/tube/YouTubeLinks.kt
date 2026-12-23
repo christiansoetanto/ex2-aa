@@ -21,6 +21,25 @@ object YouTubeLinks {
         return fromLink(link)
     }
 
+    fun watchUrl(videoId: String, startSec: Int = 0) =
+        "${HOME}watch?v=$videoId" + if (startSec > 0) "&t=${startSec}s" else ""
+
+    /** The video a page on the main or mobile site is showing, if any. */
+    fun videoId(url: String?): String? {
+        val uri = runCatching { URI(url.orEmpty()) }.getOrNull() ?: return null
+        if (!isMainSite(uri) || uri.path != "/watch") return null
+        return parseQuery(uri.rawQuery)["v"]?.takeIf { VIDEO_ID.matches(it) }
+    }
+
+    /** "(3) Some video - YouTube" is how the browser tab names "Some video". */
+    fun cleanTitle(pageTitle: String?): String? = pageTitle
+        ?.replace(Regex("""^\(\d+\+?\) """), "")
+        ?.removeSuffix(" - YouTube")
+        ?.takeIf { it.isNotBlank() && it != "YouTube" }
+
+    private fun isMainSite(uri: URI) =
+        uri.host?.lowercase().let { it == "www.youtube.com" || it == "m.youtube.com" }
+
     fun isYouTubeHost(host: String?): Boolean {
         val h = host?.lowercase() ?: return false
         return h == "youtube.com" || h.endsWith(".youtube.com")
@@ -32,8 +51,7 @@ object YouTubeLinks {
      */
     fun isSignInFinished(url: String?): Boolean {
         val uri = runCatching { URI(url.orEmpty()) }.getOrNull() ?: return false
-        val host = uri.host?.lowercase()
-        return (host == "www.youtube.com" || host == "m.youtube.com") && uri.path != "/signin"
+        return isMainSite(uri) && uri.path != "/signin"
     }
 
     private fun fromLink(link: String): String? {

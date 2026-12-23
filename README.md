@@ -8,9 +8,15 @@ Personal, sideloaded app. See the [spec](docs/SPEC.md).
 1. Install the APK on the phone (Android 15 or newer, 64-bit ARM).
 2. Open Android Auto settings, then tap **Version and permission info** 10 times to unlock developer settings.
 3. In the overflow menu, open **Developer settings** and turn on **Unknown sources**.
-4. Open EX2 Tube on the phone, tap **Sign in to Google**.
+4. Open EX2 Tube on the phone, then **Settings**, **Sign in to Google**.
 5. Connect to the car, park, and open EX2 Tube from the car's app list. If it is missing, check Android Auto's
    **Customize launcher** setting, then reconnect.
+
+## Use
+
+- **Home** and **Services:** tap something to open it on the car screen. If the car screen is closed, it opens later.
+- **Remote:** search, play controls and a touchpad.
+- **Share** in the YouTube app offers **Play in car** and **Add to car queue**.
 
 ## Build
 
@@ -20,4 +26,7 @@ Needs JDK 21, the Android SDK (platform 37.2) and network access to `dl.google.c
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/`. If the car does not list the app, try `-PappCategory=video`.
+The APK is written to `app/build/outputs/apk/debug/`. The tests draw every screen into
+`app/build/screenshots/`. If the car does not list the app, try `-PappCategory=video`.
+
+Fonts and icons are under the licenses in `licenses/`.

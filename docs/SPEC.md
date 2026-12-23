@@ -1,6 +1,6 @@
 # EX2 Tube: spec
 
-Status: **approved 2026-12-23.** Milestone 1 is built and waiting for the test in the car.
+Status: **approved 2026-12-23.** Milestones 1 to 3 are built. None has run on a phone or in the car yet, so the go/no-go in M1 is still open.
 
 Each technical claim is tagged: **[doc]** confirmed in Google's documentation, **[search]** seen only in search summaries, **[judgment]** engineering opinion, not tested.
 
@@ -39,7 +39,7 @@ Personal use, sideloaded on one Samsung phone. The official YouTube app for Andr
 | F4 | Remote: search, seek, play/pause, ±10 s, previous/next, back | **Build, M2** | |
 | F5 | Touchpad | **Build, M2** | Sends touches to our own car tab only |
 | F6 | Control from a passenger's phone by QR | **Build, M4** | The driver's phone serves a small web page on the local Wi-Fi or hotspot. The QR carries a one-time key |
-| F7 | Car home, continue watching, favourites, queue | **Build, M3** | Stored on the phone only |
+| F7 | Car home, continue watching, favourites, queue | **Build, M3** | Stored on the phone only. Next on the remote plays the queue; it does not start by itself when a video ends |
 | F8 | Fill screen, cinema mode, data saver, audio sync | **M5** | Audio sync needs a trial: a web player may not allow an offset [judgment] |
 | F9 | Netflix, Disney+, Vidio and others | **Try, M5** | Copy-protected video may be low resolution or refuse to play in GeckoView [judgment]. No promises per service |
 | F10 | Block ads and trackers | **Undecided** | Not in any milestone yet |
@@ -102,7 +102,7 @@ C is the fallback if login fails with A.
 | EX2 does not show or run parked apps | M1, first thing in the car | Stop. The project is not possible over Android Auto |
 | Google refuses login in GeckoView. A similar project reportedly signs in this way [search] | M1 | Try option C, or use it signed out |
 | YouTube changes its site | Ongoing | Update the app |
-| Desktop page too small on the car screen | M1 | Switch to the mobile site |
+| Desktop page too small on the car screen | M1 | Turn off "Desktop site" in Settings |
 
 ## 7. Milestones
 

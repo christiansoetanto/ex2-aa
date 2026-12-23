@@ -15,6 +15,7 @@ class LoginActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CarPlayer.init(this)
         geckoView = GeckoView(this).apply { fitsSystemWindows = true }
         setContentView(geckoView)
 

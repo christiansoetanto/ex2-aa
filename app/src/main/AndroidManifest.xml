@@ -13,9 +13,10 @@
 
         <!-- Phone: remote control, and the target for "Share" from the YouTube app. -->
         <activity
-            android:name=".RemoteActivity"
+            android:name=".PhoneActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:theme="@style/PhoneTheme"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -27,6 +28,26 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- A second entry in the share sheet: "Add to car queue". -->
+        <activity-alias
+            android:name=".QueueShare"
+            android:exported="true"
+            android:label="@string/share_queue_label"
+            android:targetActivity=".PhoneActivity">
+            <intent-filter android:label="@string/share_queue_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name=".TouchpadActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/PhoneTheme" />
 
         <activity
             android:name=".LoginActivity"

@@ -2,12 +2,19 @@ package com.ex2aa.tube
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Matrix
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -17,19 +24,21 @@ import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.MediaSession
 
 /**
- * The browser tab shown in the car. The phone remote and the car screen run in the same process,
- * so the remote simply calls this object. Main thread only.
+ * The browser tab shown in the car, and the car home over it. The phone and car screens run in the
+ * same process, so both simply read and call this object. Main thread only.
  */
 @SuppressLint("StaticFieldLeak") // Holds the application context, and the car view until detach().
 object CarPlayer {
     private const val TAG = "CarPlayer"
 
     private lateinit var appContext: Context
+    lateinit var library: Library
+        private set
     private var runtime: GeckoRuntime? = null
     private var session: GeckoSession? = null
     private var carView: GeckoView? = null
+    private var carRoot: View? = null
     private var media: MediaSession? = null
-    private var pendingUrl: String? = null
     private var canGoBack = false
     private var resumeOnFocus = false
 
@@ -37,22 +46,40 @@ object CarPlayer {
     private var positionAt = 0L
     private var playbackRate = 1.0
 
-    /** Called after any change below. Only the phone remote listens. */
-    var onChange: (() -> Unit)? = null
+    // Compose state: the screens redraw when these change.
+    private var pendingUrl by mutableStateOf<String?>(null)
+    private var mediaTitle by mutableStateOf<String?>(null)
+    private var pageTitle by mutableStateOf<String?>(null)
+    var carOpen by mutableStateOf(false)
+        private set
+    var showHome by mutableStateOf(true)
+        private set
+    var hasMedia by mutableStateOf(false)
+        private set
+    var playing by mutableStateOf(false)
+        private set
+    var durationSec by mutableStateOf(0.0)
+        private set
+    var fullscreen by mutableStateOf(false)
+        private set
+    var videoId by mutableStateOf<String?>(null)
+        private set
 
-    var carOpen = false
-        private set
-    var playing = false
-        private set
-    var title: String? = null
-        private set
-    var durationSec = 0.0
-        private set
-    var fullscreen = false
+    /** Width divided by height of the car screen, for the touchpad. */
+    var carAspect by mutableStateOf(16f / 9f)
         private set
 
-    val hasMedia get() = media != null
+    /** Where the touchpad is touching the car screen, in its pixels. */
+    var touchPoint by mutableStateOf<Offset?>(null)
+        private set
+
     val hasPending get() = pendingUrl != null
+    val title get() = mediaTitle ?: pageTitle
+
+    val currentVideo: Video?
+        get() = videoId?.let { id ->
+            title?.let { Video(id, it, currentPositionSec.toInt(), durationSec.toInt()) }
+        }
 
     val currentPositionSec: Double
         get() {
@@ -62,45 +89,56 @@ object CarPlayer {
             return if (durationSec > 0) position.coerceIn(0.0, durationSec) else position
         }
 
+    /** Every screen calls this first. */
+    fun init(context: Context) {
+        if (::library.isInitialized) return
+        appContext = context.applicationContext
+        library = Library(appContext.getSharedPreferences("library", Context.MODE_PRIVATE))
+    }
+
     /** One runtime per process. The sign-in screen uses it too, which is how the login is shared. */
     fun runtime(context: Context): GeckoRuntime =
         runtime ?: GeckoRuntime.create(context.applicationContext).also { runtime = it }
 
     // --- Car screen lifecycle ---
 
-    fun attach(context: Context, view: GeckoView) {
-        appContext = context.applicationContext
+    fun attach(context: Context, view: GeckoView, root: View) {
         val tab = session ?: newSession().also {
             it.open(runtime(context))
             session = it
-            if (pendingUrl == null) pendingUrl = YouTubeLinks.HOME
         }
         // A tab can only be in one view, and an old car screen may not be destroyed yet.
         carView?.releaseSession()
         view.setSession(tab)
         carView = view
+        carRoot = root
     }
 
     fun detach(view: GeckoView) {
         if (carView !== view) return
         view.releaseSession()
         carView = null
+        carRoot = null
     }
 
     fun carStarted() {
         carOpen = true
         session?.setActive(true)
         pendingUrl?.let { load(it) }
-        changed()
+    }
+
+    fun carResized(width: Int, height: Int) {
+        if (width > 0 && height > 0) carAspect = width.toFloat() / height
     }
 
     /** The car moved off, or the user left the app: nothing may keep playing. */
     fun carStopped() {
+        saveProgress()
         carOpen = false
+        touchPoint = null
         media?.pause()
         session?.setActive(false)
         abandonFocus()
-        changed()
     }
 
     // --- Commands ---
@@ -110,15 +148,33 @@ object CarPlayer {
         val tab = session
         if (carOpen && tab != null) {
             pendingUrl = null
+            saveProgress()
+            showHome = false
             tab.loadUri(url)
         } else {
             pendingUrl = url
         }
-        changed()
+    }
+
+    fun play(video: Video) {
+        library.removeFromQueue(video.id)
+        load(YouTubeLinks.watchUrl(video.id, video.resumeSec))
+    }
+
+    fun goHome() {
+        saveProgress()
+        media?.pause()
+        if (fullscreen) session?.exitFullScreen()
+        showHome = true
     }
 
     fun togglePlay() {
-        if (playing) media?.pause() else if (carOpen) media?.play()
+        if (playing) {
+            media?.pause()
+        } else if (carOpen && hasMedia) {
+            showHome = false
+            media?.play()
+        }
     }
 
     fun seekBy(seconds: Double) = seekTo(currentPositionSec + seconds)
@@ -128,11 +184,11 @@ object CarPlayer {
             .let { if (durationSec > 0) it.coerceAtMost(durationSec) else it }
         media?.seekTo(target, false) ?: return
         setPosition(target)
-        changed()
     }
 
+    /** Our own queue goes first, then whatever YouTube suggests. */
     fun next() {
-        media?.nextTrack()
+        library.queue.firstOrNull()?.let { play(it) } ?: media?.nextTrack()
     }
 
     fun previous() {
@@ -156,25 +212,53 @@ object CarPlayer {
         session?.reload()
     }
 
-    /** Returns false when there is nothing to go back to. */
+    /** Returns false on the car home, where there is nothing to go back to. */
     fun goBack(): Boolean {
         val tab = session ?: return false
         when {
+            showHome -> return false
             fullscreen -> tab.exitFullScreen()
             canGoBack -> tab.goBack()
-            else -> return false
+            else -> goHome()
         }
         return true
+    }
+
+    /** The desktop site suits a big screen; the mobile site has larger buttons. */
+    fun useDesktopSite(desktop: Boolean) {
+        library.useDesktopSite(desktop)
+        val tab = session ?: return
+        applySiteMode(tab)
+        if (showHome) return
+        load(currentVideo?.let { YouTubeLinks.watchUrl(it.id, it.resumeSec) } ?: YouTubeLinks.HOME)
+    }
+
+    /** Replays a touch on the phone's touchpad at the same spot of the car screen. */
+    fun touch(event: MotionEvent, padWidth: Int, padHeight: Int) {
+        val root = carRoot
+        if (!carOpen || root == null || padWidth <= 0 || padHeight <= 0) {
+            touchPoint = null
+            return
+        }
+        val scaled = scaleTouch(event, root.width.toFloat() / padWidth, root.height.toFloat() / padHeight)
+        val lifted = scaled.actionMasked == MotionEvent.ACTION_UP ||
+            scaled.actionMasked == MotionEvent.ACTION_CANCEL
+        touchPoint = if (lifted) null else Offset(scaled.x, scaled.y)
+        root.dispatchTouchEvent(scaled)
+        scaled.recycle()
+    }
+
+    private fun saveProgress(knownTitle: String? = title) {
+        val id = videoId ?: return
+        if (!hasMedia || durationSec <= 0 || knownTitle == null) return
+        library.watched(Video(id, knownTitle, currentPositionSec.toInt(), durationSec.toInt()))
     }
 
     // --- Browser callbacks ---
 
     private fun newSession(): GeckoSession {
-        val settings = GeckoSessionSettings.Builder()
-            .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
-            .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
-            .build()
-        return GeckoSession(settings).apply {
+        return GeckoSession().apply {
+            applySiteMode(this)
             contentDelegate = content
             navigationDelegate = navigation
             permissionDelegate = permissions
@@ -182,10 +266,23 @@ object CarPlayer {
         }
     }
 
+    private fun applySiteMode(tab: GeckoSession) {
+        val desktop = library.desktopSite
+        tab.settings.userAgentMode =
+            if (desktop) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+            else GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+        tab.settings.viewportMode =
+            if (desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP
+            else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
+    }
+
     private val content = object : GeckoSession.ContentDelegate {
         override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
             fullscreen = fullScreen
-            changed()
+        }
+
+        override fun onTitleChange(session: GeckoSession, title: String?) {
+            pageTitle = YouTubeLinks.cleanTitle(title)
         }
 
         override fun onCrash(session: GeckoSession) = recover()
@@ -193,19 +290,37 @@ object CarPlayer {
         override fun onKill(session: GeckoSession) = recover()
     }
 
-    /** The content process died, which closes the session. Reopen it on the home page. */
+    /** The content process died, which closes the session. Reopen it and show the car home. */
     private fun recover() {
         Log.w(TAG, "Content process gone, reopening")
         clearMedia()
         fullscreen = false
         canGoBack = false
+        videoId = null
+        showHome = true
         session?.open(runtime(appContext))
-        load(YouTubeLinks.HOME)
     }
 
     private val navigation = object : GeckoSession.NavigationDelegate {
         override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
             this@CarPlayer.canGoBack = canGoBack
+        }
+
+        // YouTube changes page without reloading, so this also marks the switch to another video.
+        override fun onLocationChange(
+            session: GeckoSession,
+            url: String?,
+            perms: List<GeckoSession.PermissionDelegate.ContentPermission>,
+            hasUserGesture: Boolean,
+        ) {
+            val newId = YouTubeLinks.videoId(url)
+            if (newId == videoId) return
+            // The title may already be the next video's, so keep the one saved with this video.
+            library.history.find { it.id == videoId }?.let { saveProgress(it.title) }
+            videoId = newId
+            mediaTitle = null
+            durationSec = 0.0
+            setPosition(0.0)
         }
 
         // There are no tabs, so open "new window" links in place.
@@ -242,12 +357,11 @@ object CarPlayer {
     private val mediaEvents = object : MediaSession.Delegate {
         override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
             media = mediaSession
-            changed()
+            hasMedia = true
         }
 
         override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
             clearMedia()
-            changed()
         }
 
         override fun onMetadata(
@@ -255,8 +369,7 @@ object CarPlayer {
             mediaSession: MediaSession,
             meta: MediaSession.Metadata,
         ) {
-            title = meta.title
-            changed()
+            mediaTitle = meta.title
         }
 
         override fun onPositionState(
@@ -267,18 +380,17 @@ object CarPlayer {
             durationSec = state.duration.takeIf { it.isFinite() } ?: 0.0
             playbackRate = state.playbackRate
             setPosition(state.position)
-            changed()
+            saveProgress()
         }
 
         override fun onPlay(session: GeckoSession, mediaSession: MediaSession) {
-            if (!carOpen) {
+            if (!carOpen || showHome) {
                 mediaSession.pause()
                 return
             }
             setPosition(positionSec)
             playing = true
             requestFocus()
-            changed()
         }
 
         override fun onPause(session: GeckoSession, mediaSession: MediaSession) = stopped()
@@ -289,7 +401,7 @@ object CarPlayer {
     private fun stopped() {
         setPosition(currentPositionSec)
         playing = false
-        changed()
+        saveProgress()
     }
 
     private fun setPosition(seconds: Double) {
@@ -299,8 +411,9 @@ object CarPlayer {
 
     private fun clearMedia() {
         media = null
+        hasMedia = false
         playing = false
-        title = null
+        mediaTitle = null
         durationSec = 0.0
         setPosition(0.0)
         abandonFocus()
@@ -344,8 +457,8 @@ object CarPlayer {
         resumeOnFocus = false
         audioManager().abandonAudioFocusRequest(focusRequest)
     }
-
-    private fun changed() {
-        onChange?.invoke()
-    }
 }
+
+/** A copy of [event], with every finger moved from touchpad to car screen coordinates. */
+internal fun scaleTouch(event: MotionEvent, scaleX: Float, scaleY: Float): MotionEvent =
+    MotionEvent.obtain(event).apply { transform(Matrix().apply { setScale(scaleX, scaleY) }) }

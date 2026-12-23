@@ -66,6 +66,28 @@ class YouTubeLinksTest {
     }
 
     @Test
+    fun findsTheVideoOfAPage() {
+        assertEquals("dQw4w9WgXcQ", YouTubeLinks.videoId("$watch&t=42s"))
+        assertEquals("dQw4w9WgXcQ", YouTubeLinks.videoId("https://m.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertNull(YouTubeLinks.videoId("https://www.youtube.com/feed/subscriptions"))
+        assertNull(YouTubeLinks.videoId("https://example.com/watch?v=dQw4w9WgXcQ"))
+        assertNull(YouTubeLinks.videoId(null))
+    }
+
+    @Test
+    fun startsAVideoWhereItStopped() {
+        assertEquals("$watch&t=90s", YouTubeLinks.watchUrl("dQw4w9WgXcQ", 90))
+        assertEquals(watch, YouTubeLinks.watchUrl("dQw4w9WgXcQ"))
+    }
+
+    @Test
+    fun cleansTabTitles() {
+        assertEquals("Some video", YouTubeLinks.cleanTitle("(3) Some video - YouTube"))
+        assertNull(YouTubeLinks.cleanTitle("YouTube"))
+        assertNull(YouTubeLinks.cleanTitle(null))
+    }
+
+    @Test
     fun hostCheckIsNotASuffixMatch() {
         assertTrue(YouTubeLinks.isYouTubeHost("m.youtube.com"))
         assertFalse(YouTubeLinks.isYouTubeHost("notyoutube.com"))
