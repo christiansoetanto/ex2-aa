@@ -1,6 +1,6 @@
 # EX2 Tube: spec
 
-Status: **approved 2026-12-23.** Milestones 1 to 3 are built. None has run on a phone or in the car yet, so the go/no-go in M1 is still open.
+Status: **approved 2026-12-23.** Milestones 1 to 4 are built. None has run on a phone or in the car yet, so the go/no-go in M1 is still open.
 
 Each technical claim is tagged: **[doc]** confirmed in Google's documentation, **[search]** seen only in search summaries, **[judgment]** engineering opinion, not tested.
 
@@ -35,7 +35,7 @@ Personal use, sideloaded on one Samsung phone. The official YouTube app for Andr
 |---|---|---|---|
 | F1 | Open a service on the car screen from the phone ("Tap an icon") | **Build, M2** | Works while EX2 Tube is open on the car. If it is closed, the choice is queued and opens when the user taps the app icon in the car; a phone app most likely cannot start itself on the Android Auto display [judgment] |
 | F2 | Car moving: hide video, keep audio | **Build, M4, if it works in the car** | Android Auto closes the parked app on motion [doc], so audio must continue through a separate media service, like a music app. YouTube's website may refuse to play in the background without Premium [judgment] |
-| F3 | Passenger watches while moving | **Build differently, M4** | On the passenger's own phone, not the car screen. See below |
+| F3 | Passenger watches while moving | **Built differently, M4** | On the passenger's own phone, not the car screen. See below |
 | F4 | Remote: search, seek, play/pause, ±10 s, previous/next, back | **Build, M2** | |
 | F5 | Touchpad | **Build, M2** | Sends touches to our own car tab only |
 | F6 | Control from a passenger's phone by QR | **Build, M4** | The driver's phone serves a small web page on the local Wi-Fi or hotspot. The QR carries a one-time key |
@@ -53,7 +53,7 @@ The design shows a setting that keeps video on the car screen while moving, afte
 - Android Auto exits the app when it detects motion [doc]. Keeping the video up would mean defeating that safety check.
 - Law 22/2009 Article 106(1) requires full concentration, and its explanatory note names watching television or video as a distraction. Article 283 sets up to 3 months or Rp750,000. [search]
 
-**Instead:** when the car moves, the car screen drops the picture and the app offers "Continue on passenger's phone". The passenger scans the QR and the same video opens there at the same position, with sound on that phone. Nothing new appears on the driver's screen.
+**Instead:** when the car moves, the car screen drops the picture and the app offers "Continue on passenger's phone". The passenger scans the QR and the same video opens in their own YouTube app at the same position, with sound on that phone. It works on any network. Nothing new appears on the driver's screen.
 
 ## 4. Constraints
 

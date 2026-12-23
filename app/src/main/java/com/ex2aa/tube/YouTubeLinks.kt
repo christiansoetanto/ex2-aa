@@ -24,6 +24,10 @@ object YouTubeLinks {
     fun watchUrl(videoId: String, startSec: Int = 0) =
         "${HOME}watch?v=$videoId" + if (startSec > 0) "&t=${startSec}s" else ""
 
+    /** Opens in the YouTube app of whoever scans it. */
+    fun shareUrl(videoId: String, startSec: Int) =
+        "https://youtu.be/$videoId" + if (startSec > 0) "?t=$startSec" else ""
+
     /** The video a page on the main or mobile site is showing, if any. */
     fun videoId(url: String?): String? {
         val uri = runCatching { URI(url.orEmpty()) }.getOrNull() ?: return null

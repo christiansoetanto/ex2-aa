@@ -20,7 +20,13 @@ class PhoneActivity : ComponentActivity() {
             PhoneApp(
                 onSend = ::send,
                 onTouchpad = { startActivity(Intent(this, TouchpadActivity::class.java)) },
+                onPassenger = { startActivity(Intent(this, PassengerActivity::class.java)) },
                 onSignIn = { startActivity(Intent(this, LoginActivity::class.java)) },
+                onTestHere = {
+                    startActivity(
+                        Intent(this, CarActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                },
             )
         }
         // On recreation (e.g. rotation) the same share intent comes back; do not replay it.

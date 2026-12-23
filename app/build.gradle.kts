@@ -16,8 +16,8 @@ android {
         // 34 on purpose: from 35, audio focus is refused unless the app is the top app, and here
         // the phone may be showing something else while the car plays.
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         // "game" is the only parked category Google documents as live on Android Auto.
         // Try -PappCategory=video if the app does not show up in the car.
@@ -61,6 +61,8 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.car.app:app:1.8.0") // Only to notice when the car disconnects.
+    implementation("com.google.zxing:core:3.6.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     testImplementation("androidx.compose.ui:ui-test-junit4")

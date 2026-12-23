@@ -74,7 +74,13 @@ private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
 
 /** [onSend] returns false if the text was not something the car can open. */
 @Composable
-fun PhoneApp(onSend: (String) -> Boolean, onTouchpad: () -> Unit, onSignIn: () -> Unit) {
+fun PhoneApp(
+    onSend: (String) -> Boolean,
+    onTouchpad: () -> Unit,
+    onPassenger: () -> Unit,
+    onSignIn: () -> Unit,
+    onTestHere: () -> Unit,
+) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     Page {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
@@ -87,9 +93,9 @@ fun PhoneApp(onSend: (String) -> Boolean, onTouchpad: () -> Unit, onSignIn: () -
             ) {
                 when (tab) {
                     Tab.Home -> HomeTab(CarPlayer.library)
-                    Tab.Remote -> RemoteTab(CarPlayer.library, onSend, onTouchpad)
+                    Tab.Remote -> RemoteTab(CarPlayer.library, onSend, onTouchpad, onPassenger)
                     Tab.Services -> ServicesTab()
-                    Tab.Settings -> SettingsTab(CarPlayer.library, onSignIn)
+                    Tab.Settings -> SettingsTab(CarPlayer.library, onSignIn, onTestHere)
                 }
             }
             TabBar(tab) { tab = it }
@@ -154,12 +160,18 @@ private fun HomeTab(library: Library) {
 private fun CarStatus() {
     val (title, hint) = when {
         CarPlayer.carOpen -> R.string.car_open to R.string.car_open_hint
+        CarPlayer.audioOnly -> R.string.car_audio to R.string.car_audio_hint
         CarPlayer.hasPending -> R.string.car_queued to R.string.car_queued_hint
         else -> R.string.car_closed to R.string.car_closed_hint
     }
-    SoftCard(colors = if (CarPlayer.carOpen || CarPlayer.hasPending) Look.Sky else Look.Peach) {
+    val on = CarPlayer.carOpen || CarPlayer.audioOnly || CarPlayer.hasPending
+    SoftCard(colors = if (on) Look.Sky else Look.Peach) {
         InfoRow(
-            if (CarPlayer.carOpen) R.drawable.ic_play_circle else R.drawable.ic_desktop_windows,
+            when {
+                CarPlayer.carOpen -> R.drawable.ic_play_circle
+                CarPlayer.audioOnly -> R.drawable.ic_volume_up
+                else -> R.drawable.ic_desktop_windows
+            },
             Look.Card, stringResource(title), stringResource(hint),
         )
     }
@@ -249,7 +261,12 @@ private fun VideoList(
 // --- Remote ---
 
 @Composable
-private fun RemoteTab(library: Library, onSend: (String) -> Boolean, onTouchpad: () -> Unit) {
+private fun RemoteTab(
+    library: Library,
+    onSend: (String) -> Boolean,
+    onTouchpad: () -> Unit,
+    onPassenger: () -> Unit,
+) {
     ScreenTitle(R.string.remote_title, R.string.remote_hint)
     CarStatus()
     SoftCard {
@@ -295,6 +312,12 @@ private fun RemoteTab(library: Library, onSend: (String) -> Boolean, onTouchpad:
     SoftCard(colors = listOf(Color(0xFFEEF3F7), Color(0xFFD6E8F6)), onClick = onTouchpad) {
         InfoRow(R.drawable.ic_touchpad_mouse, Look.Sky, stringResource(R.string.touchpad),
             stringResource(R.string.touchpad_hint)) {
+            Symbol(R.drawable.ic_chevron_right, tint = Look.Muted)
+        }
+    }
+    SoftCard(onClick = onPassenger) {
+        InfoRow(R.drawable.ic_group, Look.Primary, stringResource(R.string.passenger),
+            stringResource(R.string.passenger_hint)) {
             Symbol(R.drawable.ic_chevron_right, tint = Look.Muted)
         }
     }
@@ -369,7 +392,7 @@ private fun SeekBar() {
             dragging = false
         },
         modifier = Modifier.semantics { contentDescription = description },
-        enabled = CarPlayer.hasMedia && duration > 0,
+        enabled = CarPlayer.canControl && duration > 0,
         thumb = {
             Box(
                 Modifier
@@ -401,7 +424,7 @@ private fun SeekBar() {
 
 @Composable
 private fun Transport(library: Library) {
-    val on = CarPlayer.carOpen && CarPlayer.hasMedia
+    val on = CarPlayer.canControl
     Row(
         Modifier.fillMaxWidth().padding(top = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -422,7 +445,7 @@ private fun Transport(library: Library) {
         }
         RoundButton(R.drawable.ic_forward_10, R.string.forward, 48.dp, enabled = on) { CarPlayer.seekBy(10.0) }
         RoundButton(R.drawable.ic_skip_next_fill, R.string.next, 48.dp,
-            enabled = CarPlayer.carOpen && (on || library.queue.isNotEmpty())) { CarPlayer.next() }
+            enabled = on || (CarPlayer.carOpen && library.queue.isNotEmpty())) { CarPlayer.next() }
     }
 }
 
@@ -444,7 +467,7 @@ private fun ServicesTab() {
 // --- Settings ---
 
 @Composable
-private fun SettingsTab(library: Library, onSignIn: () -> Unit) {
+private fun SettingsTab(library: Library, onSignIn: () -> Unit, onTestHere: () -> Unit) {
     ScreenTitle(R.string.settings_title)
     SectionTitle(R.string.account)
     SoftCard(onClick = onSignIn) {
@@ -455,18 +478,38 @@ private fun SettingsTab(library: Library, onSignIn: () -> Unit) {
     }
     SectionTitle(R.string.playback)
     SoftCard {
-        InfoRow(
-            R.drawable.ic_desktop_windows, Look.Peach, stringResource(R.string.desktop_site),
-            stringResource(R.string.desktop_site_hint),
-            Modifier.toggleable(library.desktopSite, role = Role.Switch) { CarPlayer.useDesktopSite(it) },
-        ) {
-            Switch(library.desktopSite, onCheckedChange = null, colors = SwitchDefaults.colors(
-                checkedTrackColor = Look.Blue, uncheckedTrackColor = Look.Line))
+        SwitchRow(R.drawable.ic_volume_up, Look.Sky, R.string.keep_audio, R.string.keep_audio_hint,
+            library.keepAudio) { library.keepAudio(it) }
+        HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Look.Line)
+        SwitchRow(R.drawable.ic_desktop_windows, Look.Peach, R.string.desktop_site, R.string.desktop_site_hint,
+            library.desktopSite) { CarPlayer.useDesktopSite(it) }
+    }
+    SectionTitle(R.string.testing)
+    SoftCard(onClick = onTestHere) {
+        InfoRow(R.drawable.ic_smartphone, Look.Sky, stringResource(R.string.test_here),
+            stringResource(R.string.test_here_hint)) {
+            Symbol(R.drawable.ic_chevron_right, tint = Look.Muted)
         }
     }
     SectionTitle(R.string.privacy)
     SoftCard(onClick = { library.clearHistory() }) {
         InfoRow(R.drawable.ic_delete, Look.Coral, stringResource(R.string.clear_history),
             stringResource(R.string.clear_history_hint, library.history.size))
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    @DrawableRes icon: Int,
+    colors: List<Color>,
+    @StringRes title: Int,
+    @StringRes hint: Int,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    InfoRow(icon, colors, stringResource(title), stringResource(hint),
+        Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange)) {
+        Switch(checked, onCheckedChange = null, colors = SwitchDefaults.colors(
+            checkedTrackColor = Look.Blue, uncheckedTrackColor = Look.Line))
     }
 }

@@ -30,6 +30,8 @@ class Library(private val prefs: SharedPreferences) {
         private set
     var desktopSite by mutableStateOf(prefs.getBoolean("desktopSite", true))
         private set
+    var keepAudio by mutableStateOf(prefs.getBoolean("keepAudio", true))
+        private set
 
     val continueWatching: Video? get() = history.firstOrNull { !it.finished }
 
@@ -73,6 +75,11 @@ class Library(private val prefs: SharedPreferences) {
     fun useDesktopSite(value: Boolean) {
         desktopSite = value
         prefs.edit { putBoolean("desktopSite", value) }
+    }
+
+    fun keepAudio(value: Boolean) {
+        keepAudio = value
+        prefs.edit { putBoolean("keepAudio", value) }
     }
 
     private fun write(key: String, videos: List<Video>) {

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.ex2aa.tube.ui.CarHome
+import com.ex2aa.tube.ui.CarPassenger
 import com.ex2aa.tube.ui.PhoneApp
 import org.junit.Before
 import org.junit.Rule
@@ -43,7 +44,7 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = PHONE)
     fun phone() {
-        compose.setContent { PhoneApp({ true }, {}, {}) }
+        compose.setContent { PhoneApp({ true }, {}, {}, {}, {}) }
         listOf("Home", "Remote", "Services", "Settings").forEach { tab ->
             compose.onNodeWithText(tab).performClick()
             save("phone-${tab.lowercase()}")
@@ -56,11 +57,19 @@ class ScreenshotTest {
 
     @Test
     @Config(qualifiers = "w1280dp-h720dp-land-hdpi")
-    fun car() = draw("car-home") { CarHome(CarPlayer.library) }
+    fun car() = draw("car-home") { CarHome(CarPlayer.library) {} }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1100dp-xhdpi")
+    fun passenger() = draw("phone-passenger") { PassengerScreen({}, {}) }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h720dp-land-hdpi")
+    fun carPassenger() = draw("car-passenger") { CarPassenger {} }
 
     @Test
     @Config(qualifiers = "w800dp-h480dp-land-mdpi")
-    fun smallCar() = draw("car-home-small") { CarHome(CarPlayer.library) }
+    fun smallCar() = draw("car-home-small") { CarHome(CarPlayer.library) {} }
 
     private fun draw(name: String, content: @Composable () -> Unit) {
         compose.setContent(content)

@@ -29,7 +29,12 @@ class CarActivity : ComponentActivity() {
         setContentView(root)
         CarPlayer.attach(this, geckoView, root)
 
-        onBackPressedDispatcher.addCallback(this) { if (!CarPlayer.goBack()) finish() }
+        onBackPressedDispatcher.addCallback(this) {
+            if (!CarPlayer.goBack()) {
+                CarPlayer.leave()
+                finish()
+            }
+        }
     }
 
     override fun onStart() {

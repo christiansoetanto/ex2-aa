@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EX2 Tube remote</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 24px 18px; color: #203E60;
+    font: 500 16px/1.4 system-ui, sans-serif;
+    background: linear-gradient(200deg, #FCE6D8, #F1F4FA 35%, #D9E8F5 75%, #ECE8EF) fixed; }
+  main, .card { display: grid; grid-template-columns: minmax(0, 1fr); }
+  main { max-width: 440px; margin: 0 auto; gap: 16px; }
+  h1 { margin: 0; font-size: 28px; }
+  p { margin: 0; color: #566B83; }
+  .card { background: linear-gradient(135deg, #fff, #F1F5FB); border-radius: 28px; padding: 18px;
+    box-shadow: 0 8px 20px #336FA333; gap: 14px; }
+  #title { font-weight: 650; font-size: 18px; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  button { font: inherit; font-weight: 650; color: #203E60; border: 0; border-radius: 26px; min-height: 52px;
+    padding: 0 16px; background: linear-gradient(135deg, #D6E8F6, #A8CDE8); }
+  button:disabled, input:disabled { opacity: .45; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #336FA3; outline-offset: 2px; }
+  .controls { gap: 6px; }
+  .controls button { flex: 1; min-width: 0; padding: 0; }
+  .main { color: #fff; background: linear-gradient(135deg, #4F88BC, #2B6397); }
+  .peach { background: linear-gradient(135deg, #FFE6D6, #FFD3B6); width: 100%; }
+  input[type=range] { width: 100%; accent-color: #336FA3; height: 32px; margin: 0; }
+  input[type=text] { flex: 1; min-width: 0; font: inherit; color: inherit; border: 0; border-radius: 20px;
+    height: 52px; padding: 0 16px; background: #E6EEF7; }
+  .time { font-variant-numeric: tabular-nums; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EX2 Tube</h1>
+  <p id="status" role="status">Connecting…</p>
+  <section class="card">
+    <div id="title">Nothing playing</div>
+    <div>
+      <input id="seek" type="range" min="0" max="1" value="0" aria-label="Playback position" disabled>
+      <div class="row time"><span id="position">0:00</span><span id="duration">-:--</span></div>
+    </div>
+    <div class="row controls">
+      <button data-command="previous" aria-label="Previous">⏮&#xFE0E;</button>
+      <button data-command="seekBy" data-value="-10" aria-label="Back 10 seconds">−10</button>
+      <button data-command="toggle" id="toggle" class="main">Play</button>
+      <button data-command="seekBy" data-value="10" aria-label="Forward 10 seconds">+10</button>
+      <button data-command="next" aria-label="Next">⏭&#xFE0E;</button>
+    </div>
+    <button id="takeOver" class="peach" disabled>Watch on this phone</button>
+  </section>
+  <form class="card" id="open">
+    <div class="row">
+      <input id="text" type="text" placeholder="Search or paste a link" aria-label="Search YouTube or paste a link"
+        enterkeyhint="search" autocomplete="off">
+      <button class="main">Send</button>
+    </div>
+  </form>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const key = location.hash.slice(1);
+  let dragging = false;
+
+  const time = s => {
+    const two = n => String(n).padStart(2, '0');
+    return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`
+      : `${Math.floor(s / 60)}:${two(s % 60)}`;
+  };
+
+  function show(s) {
+    $('status').textContent = s.open ? 'Car screen is open'
+      : s.audioOnly ? 'Only sound in the car' : 'Car screen is closed';
+    $('title').textContent = s.title || 'Nothing playing';
+    $('toggle').textContent = s.playing ? 'Pause' : 'Play';
+    document.querySelectorAll('[data-command]').forEach(b => b.disabled = !s.canControl);
+    $('takeOver').disabled = !s.video || !s.title;
+    $('seek').disabled = !s.canControl || !s.duration;
+    $('duration').textContent = s.duration ? time(s.duration) : '-:--';
+    if (!dragging) {
+      $('seek').max = s.duration || 1;
+      $('seek').value = s.position;
+      $('position').textContent = time(s.position);
+    }
+  }
+
+  async function call(path, body) {
+    const response = await fetch(path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'X-Key': key },
+      body: body && JSON.stringify(body),
+    });
+    if (response.status === 403) throw new Error('This code has expired. Scan the new one.');
+    if (!response.ok) throw new Error('The car did not accept that.');
+    const state = await response.json();
+    show(state);
+    return state;
+  }
+
+  async function attempt(action) {
+    try {
+      return await action();
+    } catch (e) {
+      $('status').textContent = e instanceof TypeError
+        ? 'Not connected. Join the same Wi-Fi or hotspot as the driver’s phone.' : e.message;
+    }
+  }
+
+  const command = (name, value = '') => attempt(() => call('/command', { name, value: String(value) }));
+
+  document.querySelectorAll('[data-command]').forEach(b =>
+    b.addEventListener('click', () => command(b.dataset.command, b.dataset.value)));
+  $('seek').addEventListener('input', () => { dragging = true; $('position').textContent = time(+$('seek').value); });
+  $('seek').addEventListener('change', async () => { await command('seekTo', $('seek').value); dragging = false; });
+  $('takeOver').addEventListener('click', async () => {
+    const state = await command('takeOver');
+    if (state?.url) location.href = state.url;
+  });
+  $('open').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('text').value.trim() && await command('open', $('text').value)) $('text').value = '';
+  });
+
+  (async function poll() {
+    if (!document.hidden) await attempt(() => call('/state'));
+    setTimeout(poll, 1500);
+  })();
+</script>
+</body>
+</html>

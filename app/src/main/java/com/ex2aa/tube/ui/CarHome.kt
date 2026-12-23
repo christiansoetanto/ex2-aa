@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ex2aa.tube.CarPlayer
 import com.ex2aa.tube.Library
+import com.ex2aa.tube.Passenger
 import com.ex2aa.tube.R
 import com.ex2aa.tube.Video
 import kotlinx.coroutines.delay
@@ -46,8 +47,11 @@ import java.util.Date
 @Composable
 fun CarOverlay() {
     Box(Modifier.fillMaxSize()) {
-        if (CarPlayer.showHome) {
-            CarHome(CarPlayer.library)
+        var passenger by remember { mutableStateOf(false) }
+        if (CarPlayer.showHome && passenger) {
+            CarPassenger { passenger = false }
+        } else if (CarPlayer.showHome) {
+            CarHome(CarPlayer.library, onPassenger = { passenger = true })
         } else if (!CarPlayer.fullscreen) {
             Box(Modifier.align(Alignment.BottomStart).padding(24.dp).alpha(0.9f)) {
                 RoundButton(R.drawable.ic_home, R.string.car_home, 72.dp, primary = true) { CarPlayer.goHome() }
@@ -67,7 +71,7 @@ fun CarOverlay() {
 
 /** Sizes follow Google's car guidelines: 24sp text and 64dp targets as a minimum. */
 @Composable
-fun CarHome(library: Library) {
+fun CarHome(library: Library, onPassenger: () -> Unit) {
     Page {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
@@ -91,10 +95,39 @@ fun CarHome(library: Library) {
                         CarPlayer.load(it.url)
                     }
                 }
+                IconTile(R.drawable.ic_group, stringResource(R.string.passenger), Look.Coral,
+                    Modifier.width(200.dp), 94.dp, onClick = onPassenger)
             }
             Shelf(R.string.queue, library.queue)
             Shelf(R.string.favorites, library.favorites)
             Shelf(R.string.history, library.history.take(10))
+        }
+    }
+}
+
+/** The passenger's QR codes, big enough to scan from the seat. Only reachable while parked. */
+@Composable
+fun CarPassenger(onClose: () -> Unit) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { Passenger.start(context) }
+    Page {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                RoundButton(R.drawable.ic_arrow_back_ios_new, R.string.back, 72.dp, onClick = onClose)
+                Text(stringResource(R.string.passenger), style = Look.heading(34.sp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                val url = Passenger.url
+                WatchCard(CarPlayer.currentVideo ?: CarPlayer.library.continueWatching, Modifier.weight(1f), large = true)
+                QrCard(
+                    R.drawable.ic_qr_code_2, stringResource(R.string.passenger_control),
+                    stringResource(if (url == null) R.string.no_wifi else R.string.passenger_control_on),
+                    url, Modifier.weight(1f), large = true,
+                )
+            }
         }
     }
 }

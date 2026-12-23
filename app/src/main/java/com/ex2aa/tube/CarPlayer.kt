@@ -41,6 +41,7 @@ object CarPlayer {
     private var media: MediaSession? = null
     private var canGoBack = false
     private var resumeOnFocus = false
+    private var leaving = false
 
     private var positionSec = 0.0
     private var positionAt = 0L
@@ -51,6 +52,10 @@ object CarPlayer {
     private var mediaTitle by mutableStateOf<String?>(null)
     private var pageTitle by mutableStateOf<String?>(null)
     var carOpen by mutableStateOf(false)
+        private set
+
+    /** The car screen closed during playback, as it does when the car moves, and the sound goes on. */
+    var audioOnly by mutableStateOf(false)
         private set
     var showHome by mutableStateOf(true)
         private set
@@ -73,6 +78,8 @@ object CarPlayer {
     var touchPoint by mutableStateOf<Offset?>(null)
         private set
 
+    /** Whether play, seek and so on have something to act on. */
+    val canControl get() = (carOpen || audioOnly) && hasMedia
     val hasPending get() = pendingUrl != null
     val title get() = mediaTitle ?: pageTitle
 
@@ -123,6 +130,8 @@ object CarPlayer {
 
     fun carStarted() {
         carOpen = true
+        audioOnly = false
+        leaving = false
         session?.setActive(true)
         pendingUrl?.let { load(it) }
     }
@@ -131,13 +140,33 @@ object CarPlayer {
         if (width > 0 && height > 0) carAspect = width.toFloat() / height
     }
 
-    /** The car moved off, or the user left the app: nothing may keep playing. */
+    /** The user is closing the car screen, so do not keep the sound. */
+    fun leave() {
+        leaving = true
+    }
+
+    /**
+     * The car moved off, or the user left. The picture is gone either way. The sound may go on, but
+     * only with the service running: without it Android would cut the app off at some random moment.
+     */
     fun carStopped() {
         saveProgress()
+        audioOnly = playing && library.keepAudio && !leaving && PlaybackService.running
         carOpen = false
         touchPoint = null
-        media?.pause()
+        if (!audioOnly) {
+            media?.pause()
+            abandonFocus()
+        }
         session?.setActive(false)
+    }
+
+    /** Ends playback that outlived the car screen. */
+    fun stopAudio() {
+        if (!audioOnly) return
+        saveProgress()
+        audioOnly = false
+        media?.pause()
         abandonFocus()
     }
 
@@ -146,7 +175,9 @@ object CarPlayer {
     /** Opens [url] in the car now, or as soon as the car screen is opened. */
     fun load(url: String) {
         val tab = session
-        if (carOpen && tab != null) {
+        // Without a picture only a video makes sense; anything else waits for the car screen.
+        val now = carOpen || (audioOnly && YouTubeLinks.videoId(url) != null)
+        if (now && tab != null) {
             pendingUrl = null
             saveProgress()
             showHome = false
@@ -171,7 +202,7 @@ object CarPlayer {
     fun togglePlay() {
         if (playing) {
             media?.pause()
-        } else if (carOpen && hasMedia) {
+        } else if (canControl) {
             showHome = false
             media?.play()
         }
@@ -384,13 +415,14 @@ object CarPlayer {
         }
 
         override fun onPlay(session: GeckoSession, mediaSession: MediaSession) {
-            if (!carOpen || showHome) {
+            if (showHome || !(carOpen || audioOnly)) {
                 mediaSession.pause()
                 return
             }
             setPosition(positionSec)
             playing = true
             requestFocus()
+            if (library.keepAudio) PlaybackService.start(appContext)
         }
 
         override fun onPause(session: GeckoSession, mediaSession: MediaSession) = stopped()
@@ -431,7 +463,7 @@ object CarPlayer {
         .setOnAudioFocusChangeListener { change ->
             when (change) {
                 AudioManager.AUDIOFOCUS_GAIN -> {
-                    if (resumeOnFocus && carOpen) media?.play()
+                    if (resumeOnFocus && (carOpen || audioOnly)) media?.play()
                     resumeOnFocus = false
                 }
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
